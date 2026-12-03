@@ -4312,7 +4312,7 @@ ZBAmJAJzPhpOXyMlIFA0OTYIZisDQTEhM1gkPgggNVUaUDMtIBE7IyAaIzYeQTg8IVgzPUcnOBBOVyYw
     } else {
       h += callout('success', 'check', 'Everything correct on the first try', 'Nice work. Try a longer session or another topic.');
     }
-    h += '<div class="cluster">' + (missed.length ? '<button class="btn btn--primary" data-action="practice-missed">' + icon('rotate-ccw', 'icon--sm') + 'Practice missed items again</button>' : '') +
+    h += '<div class="cluster">' + '<button class="btn btn--primary" data-action="practice-missed">' + icon('rotate-ccw', 'icon--sm') + 'Practice again</button>' +
       '<button class="btn" data-action="picker">' + icon('arrow-left', 'icon--sm') + 'Back to topics</button><button class="btn" data-action="start-order">' + icon('play', 'icon--sm') + 'Take mock exam</button></div></div>';
     return h;
   };
@@ -4467,8 +4467,18 @@ ZBAmJAJzPhpOXyMlIFA0OTYIZisDQTEhM1gkPgggNVUaUDMtIBE7IyAaIzYeQTg8IVgzPUcnOBBOVyYw
     'practice-topic': function (el) { startPractice(el.getAttribute('data-topic')); },
     'practice-sub': function (el) { startPractice(el.getAttribute('data-topic'), el.getAttribute('data-sub')); },
     'practice-missed': function () {
-      var P = ui.prac; var ids = uniq(P.queue.filter(function (x) { return !x.retry && x.state !== 'correct'; }).map(function (x) { return x.id; }));
-      var tid = P.tid, sub = P.sub; startPractice(tid, sub, ids);
+      // Keep the session size: missed items come back, correct ones are swapped for questions not yet encountered.
+      var P = ui.prac, enc = P.encountered || {}, seen = attemptedIds();
+      P.queue.forEach(function (x) { enc[x.id] = 1; });
+      var first = P.queue.filter(function (x) { return !x.retry; });
+      var ids = uniq(first.filter(function (x) { return x.state !== 'correct'; }).map(function (x) { return x.id; }));
+      var need = first.length - ids.length;
+      // Rank: never seen anywhere, then seen only in mock exams, then already practiced this chain.
+      function rank(it) { return enc[it.id] ? 2 : seen[it.id] ? 1 : 0; }
+      var fill = shuffle(BANK.filter(function (it) { return it.topic === P.tid && (!P.sub || it.subtopic === P.sub) && ids.indexOf(it.id) < 0; }))
+        .sort(function (a, b) { return rank(a) - rank(b); }).slice(0, need).map(function (it) { return it.id; });
+      startPractice(P.tid, P.sub, ids.concat(fill));
+      ui.prac.encountered = enc;
     },
     pnext: function () { practiceNext(); },
     pcheck: function () { practiceCheck(); },

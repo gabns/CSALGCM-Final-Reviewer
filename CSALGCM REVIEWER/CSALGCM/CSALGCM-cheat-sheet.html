@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSALGCM Finals Cheat Sheet</title>
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 7.25pt/1.2 "Arial Narrow", Arial, sans-serif; color: #000; }
+  .page { width: 8.5in; height: 11in; padding: 0.22in 0.25in; overflow: hidden;
+          column-count: 3; column-gap: 0.14in; column-rule: 0.5pt solid #999; }
+  h1 { column-span: all; font-size: 9pt; border-bottom: 1pt solid #000; margin-bottom: 2pt; display: flex; justify-content: space-between; }
+  h1 small { font-weight: normal; font-size: 6.3pt; align-self: end; }
+  h2 { font-size: 7.9pt; background: #222; color: #fff; padding: 0.5pt 3pt; margin: 3pt 0 1.5pt; break-after: avoid; }
+  h3 { font-size: 7.4pt; margin-top: 2pt; border-bottom: 0.4pt solid #888; break-after: avoid; }
+  p, li { margin: 0.6pt 0; }
+  ul, ol { padding-left: 9pt; }
+  b { font-weight: 700; }
+  code, .m { font-family: Consolas, "Courier New", monospace; font-size: 6.7pt; }
+  table { border-collapse: collapse; width: 100%; margin: 1pt 0; break-inside: avoid; }
+  td, th { border: 0.4pt solid #888; padding: 0.4pt 1.6pt; vertical-align: top; text-align: left; }
+  th { background: #ddd; }
+  .box { border: 0.6pt solid #000; padding: 1pt 2.5pt; margin: 1.5pt 0; break-inside: avoid; background: #f2f2f2; }
+  .k { break-inside: avoid; }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>CSALGCM Finals Cheat Sheet <small>Sources: syllabus, lectures 01–04, slides 06a / 10a / 12a / 13b</small></h1>
+
+<h2>1 · Problems &amp; Algorithms</h2>
+<p><b>Computational problem</b> = input + output, both with specs; output spec is relative to the input (e.g. SORT-SEQUENCE, COUNT-FACTORS).</p>
+<p><b>Algorithm</b> = a sequence of <b>finite</b> and <b>unambiguous</b> instructions that operates on the input to produce output meeting the spec.</p>
+<table>
+<tr><th>Type</th><th>Output / goal</th><th>Examples</th></tr>
+<tr><td>Decision</td><td>YES / NO</td><td>Is N prime? Is S alphanumeric?</td></tr>
+<tr><td>Search</td><td>a solution meeting constraints</td><td>Sudoku, pathfinding, 8-puzzle, Rubik's</td></tr>
+<tr><td>Counting</td><td>how many solutions</td><td>paths in a DAG, coin change (ways)</td></tr>
+<tr><td>Optimization</td><td>the <i>best</i> valid solution</td><td>SSSP, MST, min element, Huffman</td></tr>
+<tr><td>Function</td><td>compute a defined function</td><td>mean, std. dev., Euler phi</td></tr>
+</table>
+<p><b>Analysis:</b> 1) Correctness (proof, or testing if too complex) 2) Efficiency: time &amp; space 3) Elegance (simplicity; Occam's razor).</p>
+<p><b>Computational thinking:</b> <b>Decomposition</b> (break into subproblems) · <b>Abstraction</b> (ignore unneeded info) · <b>Algorithmic thinking</b> (finite unambiguous steps) · <b>Evaluation</b> (correctness, efficiency, elegance, usability).</p>
+<p><b>Problem anatomy:</b> title + time/space limits, story (strip the narrative), input fmt, output fmt, <b>constraints</b> (pick the algorithm from these), samples (never exhaustive; find tricky cases yourself).</p>
+<p><b>Verdicts:</b> AC accepted · WA wrong answer · TLE time limit · RTE runtime error · MLE memory · OLE output limit · PE presentation (right answer, wrong format) · CE compile error.</p>
+<p><b>Tricks:</b> bits in x = ⌊log₂x⌋+1; log(ab)=log a+log b (Factstone: sum logs instead of computing n!); negative mod: (a−b) mod m = (a−b+m) mod m.</p>
+
+<h2>2 · Complexity Analysis</h2>
+<table>
+<tr><th>Notation</th><th>Meaning</th><th>Definition (∃ n₀≥1, n≥n₀)</th><th>lim f/g</th></tr>
+<tr><td>f=O(g)</td><td>upper; at most as fast</td><td>∃c&gt;0: 0≤f≤c·g</td><td>&lt;∞</td></tr>
+<tr><td>f=Ω(g)</td><td>lower; at least as fast</td><td>∃c&gt;0: 0≤c·g≤f</td><td>&gt;0</td></tr>
+<tr><td>f=Θ(g)</td><td>tight; same rate</td><td>∃c₁,c₂: c₁g≤f≤c₂g</td><td>0&lt;L&lt;∞</td></tr>
+<tr><td>f=o(g)</td><td>strictly slower</td><td><b>∀</b>c&gt;0: 0≤f&lt;c·g</td><td>=0</td></tr>
+<tr><td>f=ω(g)</td><td>strictly faster</td><td><b>∀</b>c&gt;0: 0≤c·g&lt;f</td><td>=∞</td></tr>
+</table>
+<p>Θ ⇔ O and Ω. o ⇒ O (not Θ). ω ⇒ Ω. Drop constants &amp; lower terms: 3n²+5n+7 = Θ(n²).</p>
+<p><b>Order:</b> 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n! (polynomial up to n<sup>c</sup>; 2ⁿ, n! are not).</p>
+<p><b>Loops:</b> single loop to n → Θ(n). Two nested loops 1..n−1 → (n−1)² = Θ(n²). Inner j≤i → Σi = n(n−1)/2 = Θ(n²). Prime check loop stops early: best Θ(1), worst (prime) Θ(n). i *= 2 or i /= 2 → Θ(log n).</p>
+<p><b>Sums:</b> Σ<sub>i=1..n</sub> i = n(n+1)/2 · Σ i² = n(n+1)(2n+1)/6 = Θ(n³) · Σ<sub>i=0..n</sub> rⁱ = (r<sup>n+1</sup>−1)/(r−1) (Σ2ⁱ = 2<sup>n+1</sup>−1) · Σ 1/i ≈ ln n · Σ log i = Θ(n log n).</p>
+<h3>Recurrences</h3>
+<p><b>Iteration / tree method:</b> expand T(n) level by level, sum the cost of every level × number of levels (log<sub>b</sub>n levels when the size divides by b).</p>
+<div class="box"><b>Master theorem</b> T(n)=aT(n/b)+f(n), a≥1, b&gt;1. Let c = log<sub>b</sub>a; compare f with n<sup>c</sup>:<br>
+1) f = O(n<sup>c−ε</sup>) → <b>Θ(n<sup>c</sup>)</b> (leaves dominate)<br>
+2) f = Θ(n<sup>c</sup>) → <b>Θ(n<sup>c</sup> log n)</b> (each level equal) [gen.: f=Θ(n<sup>c</sup>log<sup>k</sup>n) → Θ(n<sup>c</sup>log<sup>k+1</sup>n)]<br>
+3) f = Ω(n<sup>c+ε</sup>) and a·f(n/b) ≤ δ·f(n), δ&lt;1 → <b>Θ(f(n))</b> (root dominates)<br>
+Doesn't apply to T(n−1) forms or when the gap is not polynomial (e.g. f = n<sup>c</sup>/log n).</div>
+<table>
+<tr><th>Recurrence</th><th>Solution</th><th>Example</th></tr>
+<tr><td>T(n/2)+1</td><td>Θ(log n)</td><td>binary search, bisection</td></tr>
+<tr><td>2T(n/2)+n</td><td>Θ(n log n)</td><td>merge sort, quick sort avg</td></tr>
+<tr><td>T(n−1)+n</td><td>Θ(n²)</td><td>quick sort worst (bad pivot)</td></tr>
+<tr><td>2T(n/2)+1</td><td>Θ(n)</td><td>tree traversal / max by D&amp;C</td></tr>
+<tr><td>T(n−1)+1</td><td>Θ(n)</td><td>linear recursion</td></tr>
+<tr><td>T(n−1)+T(n−2)+1</td><td>Θ(φⁿ) ≈ 1.618ⁿ, exp.</td><td>naive Fibonacci</td></tr>
+<tr><td>2T(n−1)+1</td><td>Θ(2ⁿ)</td><td>Towers of Hanoi</td></tr>
+<tr><td>4T(n/2)+n / 8T(n/2)+n²</td><td>Θ(n²) / Θ(n³)</td><td>master case 1</td></tr>
+</table>
+<p><b>Constraints → max complexity</b> (~10⁸ ops/s): n≤10–11 n! · n≤20–25 2ⁿ · n≤500 n³ · n≤5,000 n² · n≤10⁶ n log n · n≤10⁸ n · bigger → log n or O(1) formula.</p>
+
+<h2>3 · Divide &amp; Conquer</h2>
+<p><b>Divide</b> into smaller instances → <b>conquer</b> recursively (base case solved directly) → <b>combine</b>. Runtime via recurrence + master theorem.</p>
+<ul>
+<li><b>Binary search</b> (sorted array): compare middle, discard half. Θ(log n).</li>
+<li><b>Bisection method:</b> f continuous, f(lo), f(hi) opposite signs → check mid, keep the half with the sign change. ≈ log₂((hi−lo)/ε) iterations. Also "binary search the answer" on a monotone predicate.</li>
+<li><b>Merge sort:</b> split in half, sort both, merge in Θ(n) → Θ(n log n) always; Θ(n) extra space; stable.</li>
+<li><b>Quick sort:</b> partition around pivot (Θ(n)), recurse both sides; avg Θ(n log n), worst Θ(n²) when pivot is min/max (e.g. sorted input); in place.</li>
+</ul>
+<p><b>Requirements:</b> problem splits into <b>independent</b> (non-overlapping) subproblems of the same type; combine step cheap. <b>Limitations:</b> overlapping subproblems → recomputation blows up (naive Fib) → use DP; recursion overhead / stack depth.</p>
+
+<h2>4 · Dynamic Programming</h2>
+<p>Avoid solving the same subproblem again and again. <b>Memoization</b> = recursion + save results (top-down). <b>Tabulation</b> = fill a table iteratively (bottom-up).</p>
+<p><code>dp[0]=0; dp[1]=1; for i=2..n: dp[i]=dp[i-1]+dp[i-2]</code> → Fib in Θ(n) vs Θ(φⁿ).</p>
+<p><b>Requirements:</b> <b>optimal substructure</b> (optimal solution built from optimal sub-solutions) + <b>overlapping subproblems</b>; number of distinct states small enough to store. <b>Limitations:</b> memory for the table; state space can explode; O(nW)-type runtimes are <b>pseudo-polynomial</b> (depend on a numeric value, not input size).</p>
+<p><b>DAG model:</b> node = subproblem (state), edge = transition/dependency; DAG = no cycles so a valid solve order (topological) exists. DP = shortest/longest path or path counting on this DAG. Runtime ≈ #states × work per state.</p>
+<p><b>Recipe:</b> define state → recurrence (choices) → base cases → order of evaluation → answer location.</p>
+<table>
+<tr><th>Problem</th><th>Recurrence</th><th>Time</th></tr>
+<tr><td><b>0/1 Knapsack</b> K[i][w]: best value using first i items, cap w</td><td>K[0][w]=0; if wᵢ&gt;w: K[i−1][w]; else max(K[i−1][w] <i>skip</i>, vᵢ+K[i−1][w−wᵢ] <i>take</i>)</td><td>O(nW)</td></tr>
+<tr><td><b>Coin change (min coins)</b> C[v]</td><td>C[0]=0; C[v]=1+min<sub>coin c≤v</sub> C[v−c]; ∞ if none</td><td>O(nV)</td></tr>
+<tr><td><b>Coin change (# ways)</b></td><td>W[0]=1; for each coin c (outer) for v=c..V: W[v]+=W[v−c] (coins outer → combinations, not orderings)</td><td>O(nV)</td></tr>
+<tr><td><b>LIS</b> L[i]: longest inc. subseq. ending at i</td><td>L[i]=1+max{L[j] : j&lt;i, a[j]&lt;a[i]} (or 1); ans = max L[i]. = longest path in DAG j→i</td><td>O(n²)</td></tr>
+<tr><td><b>Edit distance</b> D[i][j]: word1[1..i]→word2[1..j]</td><td>D[i][0]=i, D[0][j]=j; if same char D[i−1][j−1]; else 1+min(D[i−1][j] del, D[i][j−1] add, D[i−1][j−1] sub)</td><td>O(mn)</td></tr>
+</table>
+<p>kitten→sitting = <b>3</b> (k→s, e→i, +g). Uses: spelling variants (doon/roon, kwento/kuwento), confusable drug names (IDARUBICIN vs EPIRUBICIN).</p>
+<p>LIS e.g. 10,9,2,5,3,7,101,18 → 4 (2,3,7,18).</p>
+
+<h2>5 · Greedy</h2>
+<p><b>Best immediate choice</b> at each step; afterwards the remaining problem is solved optimally; choices are <b>never reconsidered/undone</b> (no backtracking); does <b>not</b> evaluate every complete solution.</p>
+<p><b>Requirements:</b> <b>greedy-choice property</b> (some optimal solution contains the greedy choice; prove by exchange argument) + optimal substructure. <b>Limitation:</b> not always optimal → need a proof or counterexample. Usually O(n log n) from sorting / PQ.</p>
+<p><b>Change PHP 97</b> (50,20,10,5,1): 50+20+20+5+1+1 = 6 pieces. No 50s: 20×4+10+5+1+1 = 8. Works for "canonical" systems; fails e.g. {1,3,4} for 6: greedy 4+1+1 (3) vs 3+3 (2) → DP.</p>
+<p><b>Greedy Best-First Search</b> (like UCS but uses heuristic h, not path cost): loop: 1) pick active node with lowest h (tie → alphabetical) 2) add to expanded 3) goal? stop 4) add children not in expanded as active 5) repeat while active nodes. Not guaranteed optimal.</p>
+<div class="k"><p><b>Set cover</b> (min # sets covering all): greedy = take set covering most <i>uncovered</i> elements.<br>
+U={1..6}: A={1,2,3} B={2,3,4,5} C={4,5,6} D={1,6} → B, then D ⇒ 2 sets ✓.<br>
+U={1..8}: A={1..5} B={1,2,3,6} C={4,5,7,8} → A, C, B = 3 sets but optimal {B,C} = 2 ✗.</p></div>
+<p><b>Min interval cover of [L,R]:</b> sort by left end; covered=L; among intervals with left ≤ covered pick the one reaching farthest right; covered=its right; repeat until ≥R. No progress → impossible. O(n log n).</p>
+<p><b>Priority queue</b> (heap): push/pop O(log n), top O(1). C++ <code>priority_queue</code> = max-heap; push negatives for min-heap.</p>
+<ul>
+<li><b>Twins (CF 160A):</b> take largest coins first until mySum &gt; total − mySum; answer = count.</li>
+<li><b>Choosing Teams (CF 432A):</b> count people with y+k ≤ 5 (smallest first via min-PQ); teams = count / 3.</li>
+<li><b>Huffman:</b> pop 2 lowest freq, push merged sum; repeat. Frequent ⇒ shorter code. O(n log n).</li>
+<li><b>Dijkstra (SSSP):</b> pop min tentative dist, relax edges; weights ≥ 0. O((V+E) log V).</li>
+<li><b>Fractional knapsack:</b> highest value/weight first, split last item ✓ (0/1 knapsack ✗ → DP).</li>
+</ul>
+<p><b>DP vs Greedy vs D&amp;C:</b> DP tries all choices per subproblem (overlapping); Greedy commits to one choice; D&amp;C splits into independent subproblems.</p>
+
+<h2>6 · Intractability</h2>
+<p><b>Tractable</b> = solvable in polynomial time O(n<sup>k</sup>), k ≥ 0 (worst case). Otherwise <b>intractable</b>. Θ(1), log n, n, n log n, n², n³ ✓ poly; 2ⁿ, n! ✗.</p>
+<table>
+<tr><th>Class</th><th>Meaning</th></tr>
+<tr><td><b>P</b></td><td>solvable in O(n<sup>k</sup>)</td></tr>
+<tr><td><b>NP</b> (nondeterministic poly)</td><td>a candidate solution can be <b>verified</b> in poly time; not necessarily known to be solvable in poly time. Sudoku, Rubik's (check move sequence), 3-SAT (check assignment), two numbers summing to 10 in {2,3,5,7,9} → {3,7}: 3+7=10 ✓</td></tr>
+<tr><td><b>NP-Hard</b></td><td>≥ as hard as every NP problem: every NP problem reduces to it in poly time. Not necessarily in NP / not necessarily verifiable in poly time</td></tr>
+<tr><td><b>NP-Complete</b></td><td>in NP <b>and</b> NP-Hard</td></tr>
+</table>
+<p><b>P ⊆ NP</b> (verify by solving in poly time and comparing). Open question: is P a <i>proper</i> subset (P ≠ NP)? Millennium Prize, $1,000,000, unsolved since 1971. If <b>any</b> NPC problem is in P → <b>all</b> NP problems are.</p>
+<p><b>Look-alike pairs (easy | hard):</b> shortest | longest path · Euler tour (every edge once) | Hamiltonian tour (every vertex once) · 2-CNF | 3-CNF SAT.</p>
+<h3>Decision vs optimization</h3>
+<p>NP-completeness applies to <b>decision</b> problems → cast with bound k. SHORTEST-PATH → "is there an s–t path of length ≤ k?" Decision is easier or at worst as hard.<br>
+¬o → ¬d; contrapositive <b>d → o</b> (decision NPC ⇒ optimization NPC). <b>Not</b> a biconditional.<br>
+<b>TSP</b> optimization "shortest tour?" → can't verify "shortest" in poly time → <b>NP-Hard</b>. Decision "tour of length ≤ k?" → verifiable → <b>NP-Complete</b>.</p>
+<h3>Reductions (A ≤<sub>p</sub> B)</h3>
+<p>1) convert instance of A to instance of B in <b>poly time</b> 2) solve B 3) B's yes/no = A's answer (or always its negation). ⇒ A is <b>no harder</b> than B.<br>
+Ex: "list contains 5?" → subtract 5 from each: [2,5,8,10] → [−3,0,3,5] "contains 0?". Ex: ax+b=0 → zeros of 0x²+ax+b.</p>
+<p><b>First NPC problem: CIRCUIT-SAT</b> — can inputs of a Boolean circuit be set so the output is TRUE? In NP; every NP problem reduces to it (chain O(n<sup>k</sup>) copies of a circuit M simulating one CPU step of the verifier on "RAM").</p>
+<div class="box"><b>Prove X is NP-Complete:</b> 1) cast X as a decision problem 2) pick a known NPC problem A 3) give a poly-time reduction <b>A → X</b> (known → new) ⇒ X is NP-Hard 4) show X ∈ NP (verify a candidate in poly time). The reduction is the hard part.<br>
+<b>By contradiction:</b> assume X has a poly solution ⇒ A solvable in poly via reduction ⇒ contradicts A NPC ⇒ X has no (known) poly solution.</div>
+<p><b>Proof by contradiction:</b> assume the opposite, derive a contradiction. "2 is even": assume 2=2k+1 ⇒ k=½, not an integer ⇒ contradiction.</p>
+<h3>Coping with hardness</h3>
+<ul>
+<li><b>Approximation algorithms</b> (solution within a guaranteed factor of optimal) · <b>special cases</b> that fall in P.</li>
+<li><b>Complete search:</b> try every candidate (subsets 2ⁿ OK to n≈20; permutations n! to n≈10).</li>
+<li><b>Recursive backtracking:</b> build solution step by step, undo (backtrack) and prune when a partial solution can't succeed (N-Queens, Sudoku, subset sum). Still exponential worst case.</li>
+</ul>
+</div>
+</body>
+</html>
